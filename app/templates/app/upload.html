@@ -1,78 +1,103 @@
-{% extends "base.html" %}
+{% extends "app/layout.html" %}
+
+{% block title %}Lançar Nota Fiscal | Leitor de Nota Fiscal{% endblock %}
 
 {% block content %}
-<div class="page-toolbar">
-  <span>Conectado como <strong>{{ request.session.local_username }}</strong></span>
-  <form method="post" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button class="logout-button" type="submit">Sair</button>
-  </form>
-</div>
-<header class="page-heading">
-  <h1>Extração de Dados de Nota Fiscal</h1>
-  <p>Carregue um PDF de nota fiscal e extraia os dados automaticamente usando IA</p>
-</header>
+<h1 class="h3 fw-bold mb-1">Extração de Dados de Nota Fiscal</h1>
+<p class="text-muted mb-4">Carregue um PDF de nota fiscal e extraia os dados automaticamente usando IA</p>
 
-<section class="upload-panel">
-  <form method="post" enctype="multipart/form-data">
-  {% csrf_token %}
-    <div class="file-field">
-      <label for="id_arquivo"><span class="upload-icon">↥</span> Upload do PDF</label>
-      <span class="field-help">Selecione o arquivo PDF da nota fiscal</span>
-      {{ form.arquivo }}
-    </div>
-    <button class="button button-primary" type="submit"><span>◉</span> EXTRAIR DADOS</button>
-  </form>
-</section>
+<div class="card shadow-sm mb-4">
+  <div class="card-header text-primary fw-semibold"><i class="bi bi-upload"></i> Upload do PDF</div>
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-end">
+      {% csrf_token %}
+      <div class="flex-grow-1">
+        <label class="form-label" for="id_arquivo">Selecione o arquivo PDF da nota fiscal</label>
+        {{ form.arquivo }}
+      </div>
+      <button class="btn btn-primary" type="submit"><i class="bi bi-cpu"></i> Extrair dados</button>
+    </form>
+  </div>
+</div>
 
 {% if erro %}
-  <p class="error-message">{{ erro }}</p>
+  <div class="alert alert-danger">{{ erro }}</div>
 {% endif %}
 
 {% if dados %}
-  <section class="results-panel">
-    <div class="results-heading">
-      <div>
-        <h2>Dados Extraídos</h2>
-      </div>
-      <div class="view-switcher" role="group" aria-label="Modo de visualização">
-        <button class="view-button is-active" type="button" data-view="cards">Visualização Formatada</button>
-        <button class="view-button" type="button" data-view="json">JSON</button>
+  <div class="card shadow-sm mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="text-primary fw-semibold">Dados Extraídos</span>
+      <div class="btn-group btn-group-sm" role="group" aria-label="Modo de visualização">
+        <button class="btn btn-primary view-button" type="button" data-view="cards">Visualização Formatada</button>
+        <button class="btn btn-outline-primary view-button" type="button" data-view="json">JSON</button>
       </div>
     </div>
+    <div class="card-body">
+      <div id="cards-view">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="dado-card"><span class="dado-label">Fornecedor</span><strong>{{ dados.fornecedor.razao_social }}</strong><small>CNPJ {{ dados.fornecedor.cnpj }}</small></div>
+          </div>
+          <div class="col-md-6">
+            <div class="dado-card"><span class="dado-label">Faturado</span><strong>{{ dados.faturado.nome_completo }}</strong><small>CPF {{ dados.faturado.cpf }}</small></div>
+          </div>
+          <div class="col-6 col-md-3"><div class="dado-card"><span class="dado-label">Número da NF</span><strong>{{ dados.numero }}</strong></div></div>
+          <div class="col-6 col-md-3"><div class="dado-card"><span class="dado-label">Data de emissão</span><strong>{{ dados.data_emissao }}</strong></div></div>
+          <div class="col-6 col-md-3"><div class="dado-card"><span class="dado-label">Valor total</span><strong>R$ {{ dados.valor_total }}</strong></div></div>
+          <div class="col-6 col-md-3"><div class="dado-card"><span class="dado-label">Tipo de despesa</span><strong>{{ dados.tipo_despesa }}</strong></div></div>
+        </div>
 
-    <div id="cards-view" class="data-view">
-      <div class="data-grid">
-        <article class="data-card data-card-wide">
-          <span class="card-label">Fornecedor</span>
-          <strong>{{ dados.fornecedor.razao_social }}</strong>
-          <small>CNPJ {{ dados.fornecedor.cnpj }}</small>
-        </article>
-        <article class="data-card data-card-wide">
-          <span class="card-label">Faturado</span>
-          <strong>{{ dados.faturado.nome_completo }}</strong>
-          <small>CPF {{ dados.faturado.cpf }}</small>
-        </article>
-        <article class="data-card"><span class="card-label">Número da NF</span><strong>{{ dados.numero }}</strong></article>
-        <article class="data-card"><span class="card-label">Data de emissão</span><strong>{{ dados.data_emissao }}</strong></article>
-        <article class="data-card"><span class="card-label">Valor total</span><strong>R$ {{ dados.valor_total }}</strong></article>
-        <article class="data-card"><span class="card-label">Tipo de despesa</span><strong>{{ dados.tipo_despesa }}</strong></article>
+        <h2 class="h6 fw-bold mt-4">Parcelas <span class="text-muted fw-normal">({{ dados.parcelas|length }} registrada(s))</span></h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th></tr></thead>
+            <tbody>
+              {% for parcela in dados.parcelas %}
+                <tr><td>{{ parcela.numero_parcela }}</td><td>{{ parcela.data_vencimento }}</td><td>R$ {{ parcela.valor }}</td></tr>
+              {% empty %}
+                <tr><td colspan="3" class="text-muted">Nenhuma parcela encontrada.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <div class="installments">
-        <div class="section-heading"><h3>Parcelas</h3><span>{{ dados.parcelas|length }} registrada(s)</span></div>
-        {% for parcela in dados.parcelas %}
-          <div class="installment-row"><span class="installment-number">{{ parcela.numero_parcela }}</span><span>Vencimento <strong>{{ parcela.data_vencimento }}</strong></span><strong>R$ {{ parcela.valor }}</strong></div>
-        {% empty %}
-          <p class="empty-state">Nenhuma parcela encontrada.</p>
-        {% endfor %}
+      <div id="json-view" hidden>
+        <pre class="json-pre">{{ dados_json }}</pre>
       </div>
     </div>
+  </div>
 
-    <div id="json-view" class="data-view json-view" hidden>
-      <pre>{{ dados_json }}</pre>
+  {% if consulta %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-header text-primary fw-semibold">Consulta no banco de dados</div>
+      <div class="card-body">
+        <div class="row g-3">
+          {% for item in consulta %}
+            <div class="col-md-4">
+              <div class="dado-card">
+                <span class="dado-label">{{ item.rotulo }}</span>
+                <strong>{{ item.nome|default:"(não identificado)" }}</strong>
+                {% if item.documento_rotulo %}<small>{{ item.documento_rotulo }}: {{ item.documento|default:"(não identificado)" }}</small>{% endif %}
+                {% if item.existe %}
+                  <span class="status-existe">EXISTE – ID: {{ item.id }}</span>
+                  {% if item.inativo %}<small class="text-danger">Cadastro INATIVO – será reativado ao confirmar.</small>{% endif %}
+                {% else %}
+                  <span class="status-nao-existe">NÃO EXISTE</span>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <p class="text-muted small mt-3 mb-3">Ao confirmar, o sistema cria os cadastros que não existem e lança o registro da conta a pagar com sua parcela.</p>
+        <form method="post" action="{% url 'confirmar_nota_fiscal' %}">
+          {% csrf_token %}
+          <button class="btn btn-success" type="submit"><i class="bi bi-check-lg"></i> CONFIRMAR E LANÇAR REGISTRO</button>
+        </form>
+      </div>
     </div>
-  </section>
+  {% endif %}
 {% endif %}
 
 <script>
@@ -81,7 +106,11 @@
       const showJson = button.dataset.view === 'json';
       document.querySelector('#cards-view').hidden = showJson;
       document.querySelector('#json-view').hidden = !showJson;
-      document.querySelectorAll('.view-button').forEach((item) => item.classList.toggle('is-active', item === button));
+      document.querySelectorAll('.view-button').forEach((item) => {
+        const ativo = item === button;
+        item.classList.toggle('btn-primary', ativo);
+        item.classList.toggle('btn-outline-primary', !ativo);
+      });
     });
   });
 </script>

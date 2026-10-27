@@ -77,3 +77,35 @@ python manage.py runserver
 http://127.0.0.1:8000/
 ```
 
+## Fluxo da aplicação (2ª etapa)
+
+1. Faça login e envie o PDF da nota fiscal.
+2. O Gemini extrai os dados (1ª etapa).
+3. O sistema **consulta o banco de dados** e mostra o resultado na tela:
+   - `FORNECEDOR` (por CNPJ), `FATURADO` (por CPF) e `DESPESA` (por classificação)
+   - `EXISTE – ID: n` (azul) ou `NÃO EXISTE` (vermelho)
+4. Ao clicar em **Confirmar e lançar registro**, o sistema, em uma única transação:
+   - cria o fornecedor, o faturado e a classificação de despesa que não existirem;
+   - cria o registro do movimento (nota fiscal / conta a pagar) e sua(s) parcela(s);
+   - informa que o registro foi lançado com sucesso.
+
+Regras: uma nota (mesmo fornecedor + número) não pode ser lançada duas vezes; se a nota
+não trouxer parcelas, é criada uma parcela única com o valor total.
+
+Para rodar os testes: `python manage.py test`
+
+## Cadastros (Manter Fornecedor / Faturado / Tipo de Despesa)
+
+Menu lateral **Cadastros**, com o layout recomendado no projeto:
+
+- a tabela começa vazia e é carregada pela **Busca** ou pelo botão **Todos**;
+- **Todos** traz somente registros `ATIVO`; a **Busca** encontra ativos e inativos;
+- a busca aceita mais de um termo (ex.: `iguaçu 11.111`) em vários campos;
+- clique no cabeçalho da coluna para ordenar (crescente/decrescente);
+- ações na tabela: **Editar** e **Excluir** (lógico). Para registros `INATIVO` aparece **Reativar**;
+- o campo `status` é oculto: `ATIVO` no cadastro, mantido na edição, `INATIVO` ao excluir.
+
+Cadastros nunca são apagados do banco. Ao lançar uma nota fiscal que use um cadastro
+`INATIVO`, ele é reativado automaticamente e o usuário é avisado.
+
+Após atualizar o código, rode `python manage.py migrate` (migration `0002_status_cadastros`).

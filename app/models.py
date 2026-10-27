@@ -2,7 +2,26 @@ from django.core.validators import MinValueValidator
 from django.db import models
 
 
-class Fornecedor(models.Model):
+STATUS_ATIVO = "ATIVO"
+STATUS_INATIVO = "INATIVO"
+STATUS_CHOICES = [(STATUS_ATIVO, "Ativo"), (STATUS_INATIVO, "Inativo")]
+
+
+class CadastroBase(models.Model):
+    """
+    Base dos cadastros (Manter ...): registros nunca são excluídos,
+    apenas INATIVADOS (exclusão lógica), podendo ser REATIVADOS depois.
+    """
+
+    status = models.CharField(
+        "Status", max_length=7, choices=STATUS_CHOICES, default=STATUS_ATIVO
+    )
+
+    class Meta:
+        abstract = True
+
+
+class Fornecedor(CadastroBase):
     """Empresa/pessoa que emitiu a nota fiscal."""
 
     razao_social = models.CharField("Razão Social", max_length=255)
@@ -18,7 +37,7 @@ class Fornecedor(models.Model):
         return self.nome_fantasia or self.razao_social
 
 
-class Faturado(models.Model):
+class Faturado(CadastroBase):
     """Pessoa física para quem a nota fiscal foi emitida."""
 
     nome_completo = models.CharField("Nome Completo", max_length=255)
@@ -33,7 +52,7 @@ class Faturado(models.Model):
         return self.nome_completo
 
 
-class TipoDespesa(models.Model):
+class TipoDespesa(CadastroBase):
     """
     Catálogo de classificações de despesa.
 

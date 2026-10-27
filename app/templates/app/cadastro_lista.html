@@ -1,0 +1,80 @@
+{% extends "app/layout.html" %}
+
+{% block title %}{{ cfg.plural }} | Leitor de Nota Fiscal{% endblock %}
+
+{% block content %}
+<h1 class="h3 fw-bold mb-4">{{ cfg.plural }}</h1>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header text-primary fw-semibold">Buscar {{ cfg.plural }}</div>
+  <div class="card-body">
+    <form method="get" class="d-flex gap-2 align-items-stretch">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="{{ cfg.placeholder }}" autocomplete="off">
+      <button class="btn btn-primary btn-stack" type="submit"><i class="bi bi-search"></i><span>Buscar</span></button>
+      <a class="btn btn-success btn-stack" href="?todos=1"><i class="bi bi-list-ul"></i><span>Todos</span></a>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header text-primary fw-semibold">Lista de {{ cfg.plural }}</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          {% for cab in cabecalhos %}
+            <th>
+              <a class="sort-link" href="{{ cab.url }}">{{ cab.rotulo }}{% if cab.seta %} <i class="bi bi-caret-{{ cab.seta }}-fill"></i>{% endif %}</a>
+            </th>
+          {% endfor %}
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for linha in linhas %}
+          <tr class="{% if linha.inativo %}linha-inativa{% endif %}">
+            {% for cel in linha.celulas %}
+              <td>
+                {% if cel.campo == 'status' %}
+                  <span class="badge {% if linha.inativo %}bg-secondary{% else %}bg-success{% endif %}">{{ cel.valor }}</span>
+                {% else %}
+                  {{ cel.valor|default:"—" }}
+                {% endif %}
+              </td>
+            {% endfor %}
+            <td class="text-nowrap">
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'cadastro_editar' slug linha.obj.pk %}{% if querystring %}?{{ querystring }}{% endif %}">
+                <i class="bi bi-pencil-square"></i> Editar
+              </a>
+              {% if linha.inativo %}
+                <form method="post" action="{% url 'cadastro_reativar' slug linha.obj.pk %}" class="d-inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="voltar" value="{{ querystring }}">
+                  <button class="btn btn-sm btn-outline-success" type="submit"><i class="bi bi-arrow-counterclockwise"></i> Reativar</button>
+                </form>
+              {% else %}
+                <form method="post" action="{% url 'cadastro_inativar' slug linha.obj.pk %}" class="d-inline"
+                      onsubmit="return confirm('Excluir este registro? Ele será apenas INATIVADO e poderá ser reativado depois.');">
+                  {% csrf_token %}
+                  <input type="hidden" name="voltar" value="{{ querystring }}">
+                  <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Excluir</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="{{ cabecalhos|length|add:1 }}" class="text-muted bg-light">
+              {% if consultado %}Nenhum registro encontrado.{% else %}Utilize a busca ou o botão Todos para carregar os registros.{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="text-center">
+  <a class="btn btn-primary" href="{% url 'cadastro_novo' slug %}"><i class="bi bi-plus-lg"></i> Inserir Novo {{ cfg.singular }}</a>
+</div>
+{% endblock %}

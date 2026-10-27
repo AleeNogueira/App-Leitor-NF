@@ -1,0 +1,72 @@
+/* Layout do sistema (menu lateral + conteúdo) - usado com Bootstrap 5 */
+body { background: #f4f6fb; }
+
+.app-shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: #343a40;
+  color: #fff;
+  padding: 1.25rem 0.9rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.sidebar-brand { font-size: 1.25rem; font-weight: 700; text-align: center; margin-bottom: 1.25rem; }
+.sidebar-user { text-align: center; padding-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+.sidebar-avatar { font-size: 2.2rem; line-height: 1; }
+.sidebar-username { font-weight: 700; margin: 0.25rem 0 0.6rem; font-size: 0.9rem; word-break: break-all; }
+
+.sidebar-nav { margin-top: 1rem; display: flex; flex-direction: column; gap: 2px; }
+.sidebar-section {
+  margin: 0.9rem 0 0.3rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  text-align: center;
+}
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.35rem;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+.sidebar-link:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.sidebar-link.active { background: rgba(255, 255, 255, 0.18); color: #fff; font-weight: 600; }
+
+.content { flex: 1; min-width: 0; padding: 1.75rem 2rem; }
+
+/* Tabela dos cadastros */
+.sort-link { color: #4e73df; font-weight: 700; text-decoration: underline; }
+.sort-link:hover { color: #2e51b9; }
+.linha-inativa td { color: #8a8f98; background: #f1f1f3; }
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+/* Cards de dados extraídos / consulta */
+.dado-card { background: #f4f5f8; border-radius: 0.5rem; padding: 0.8rem 1rem; height: 100%; display: flex; flex-direction: column; gap: 2px; }
+.dado-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: #6c757d; font-weight: 700; }
+.dado-card small { color: #6c757d; }
+.status-existe { color: #3b8fdc; font-weight: 800; margin-top: 0.4rem; }
+.status-nao-existe { color: #d11a1a; font-weight: 800; margin-top: 0.4rem; }
+.json-pre { background: #212529; color: #e9ecef; padding: 1rem; border-radius: 0.5rem; max-height: 480px; overflow: auto; margin: 0; }
+
+@media (max-width: 768px) {
+  .app-shell { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; }
+  .content { padding: 1rem; }
+}

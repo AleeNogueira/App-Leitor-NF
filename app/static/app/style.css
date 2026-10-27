@@ -79,3 +79,23 @@ input[type="file"]::file-selector-button { margin-right: 6px; padding: 5px 8px; 
   .installment-row span:not(.installment-number) { min-width: 70%; }
   .installment-row > strong { margin-left: 42px; }
 }
+
+/* ---- 2ª etapa: consulta ao banco e lançamento ---- */
+.messages { margin-bottom: 4px; }
+.flash-message { margin: 8px 0 0; padding: 10px; border-radius: 6px; font-size: 11px; }
+.flash-success { background: #e9f7ee; color: #1f6b3a; font-weight: 700; }
+.flash-info { background: #eef4fb; color: #2d5d8f; }
+.flash-error { background: #fff0eb; color: #a33c2c; }
+.consulta { margin-top: 15px; }
+.consulta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
+.consulta-item { padding: 12px; border-radius: 7px; background: #f2f2f5; }
+.consulta-item strong { display: block; font-size: 11px; line-height: 1.3; }
+.consulta-item small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+.status { display: block; margin-top: 8px; font-size: 10px; font-weight: 800; }
+.status-existe { color: #3b8fdc; }
+.status-nao-existe { color: #d11a1a; }
+.consulta-help { margin: 12px 0 10px; color: var(--muted); font-size: 10px; }
+
+@media (max-width: 700px) {
+  .consulta-grid { grid-template-columns: 1fr; }
+}
