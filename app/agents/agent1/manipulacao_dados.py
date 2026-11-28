@@ -62,7 +62,7 @@ def extrair_dados_nota_fiscal(arquivo_django):
         )
 
         response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
+            model=settings.GEMINI_MODEL,
             contents=[uploaded_file, PROMPT],
         )
 

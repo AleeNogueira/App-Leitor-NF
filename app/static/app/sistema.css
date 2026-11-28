@@ -65,6 +65,18 @@ body { background: #f4f6fb; }
 .status-nao-existe { color: #d11a1a; font-weight: 800; margin-top: 0.4rem; }
 .json-pre { background: #212529; color: #e9ecef; padding: 1rem; border-radius: 0.5rem; max-height: 480px; overflow: auto; margin: 0; }
 
+/* Consulta Inteligente (RAG) */
+.exemplos { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.exemplos .btn { border-radius: 999px; font-size: 0.78rem; }
+.pergunta-eco { background: #f4f5f8; border-radius: 0.5rem; padding: 0.6rem 0.9rem; display: flex; flex-direction: column; gap: 2px; }
+.resposta-llm { border-left: 4px solid #4e73df; background: #f8f9ff; border-radius: 0.35rem; padding: 0.8rem 1rem; }
+.resposta-llm.semantico { border-left-color: #1cc88a; background: #f5fcf9; }
+.resposta-texto { margin-top: 0.3rem; line-height: 1.55; }
+.trecho { border: 1px solid #e3e6ee; border-radius: 0.35rem; margin-bottom: 0.4rem; background: #fff; }
+.trecho summary { cursor: pointer; padding: 0.45rem 0.7rem; font-size: 0.88rem; }
+.trecho-score { float: right; color: #6c757d; font-size: 0.78rem; margin-left: 0.5rem; }
+.trecho-texto { white-space: pre-wrap; font-size: 0.8rem; margin: 0; padding: 0.6rem 0.8rem; background: #f8f9fa; border-top: 1px solid #e3e6ee; }
+
 @media (max-width: 768px) {
   .app-shell { flex-direction: column; }
   .sidebar { width: 100%; height: auto; position: static; }

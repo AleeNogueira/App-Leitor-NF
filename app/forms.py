@@ -95,3 +95,28 @@ class TipoDespesaForm(CadastroForm):
 
     def clean_nome(self):
         return normalizar_despesa(self.cleaned_data["nome"])
+
+
+# ---------------------------------------------------------------------------
+# 3ª etapa - Consulta com RAG
+# ---------------------------------------------------------------------------
+
+class ConsultaRAGForm(forms.Form):
+    MODOS = [
+        ("simples", "RAG Simples (palavras-chave)"),
+        ("semantico", "RAG Semântico (embeddings)"),
+        ("ambos", "Comparar os dois"),
+    ]
+
+    pergunta = forms.CharField(
+        label="Pergunta",
+        max_length=500,
+        widget=forms.Textarea(
+            attrs={
+                "class": "form-control",
+                "rows": 3,
+                "placeholder": "Ex.: Quanto foi gasto com manutenção e quais notas estão em aberto?",
+            }
+        ),
+    )
+    modo = forms.ChoiceField(label="Tipo de busca", choices=MODOS, initial="simples")

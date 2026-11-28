@@ -168,3 +168,26 @@ class Parcela(models.Model):
 
     def __str__(self):
         return f"Parcela {self.numero_parcela} - NF {self.nota_fiscal.numero}"
+
+class EmbeddingDocumento(models.Model):
+    """
+    Cache dos embeddings usados pelo RAG semântico (3ª etapa).
+
+    Cada "documento" é um texto gerado a partir do banco (uma nota fiscal,
+    um fornecedor, um faturado, um tipo de despesa ou o resumo geral).
+    O vetor só é recalculado quando o texto do documento muda (hash).
+    """
+
+    chave = models.CharField("Chave do documento", max_length=60, unique=True)
+    hash_texto = models.CharField("Hash do texto", max_length=64)
+    modelo = models.CharField("Modelo de embedding", max_length=100)
+    vetor = models.JSONField("Vetor")
+    atualizado_em = models.DateTimeField("Atualizado em", auto_now=True)
+
+    class Meta:
+        verbose_name = "Embedding de Documento"
+        verbose_name_plural = "Embeddings de Documentos"
+        ordering = ["chave"]
+
+    def __str__(self):
+        return self.chave

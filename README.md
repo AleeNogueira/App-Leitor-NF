@@ -109,3 +109,49 @@ Cadastros nunca são apagados do banco. Ao lançar uma nota fiscal que use um ca
 `INATIVO`, ele é reativado automaticamente e o usuário é avisado.
 
 Após atualizar o código, rode `python manage.py migrate` (migration `0002_status_cadastros`).
+
+## Consulta Inteligente com RAG (3ª etapa)
+
+Menu lateral **Consultas → Consulta Inteligente (RAG)** (`/consulta/`): o usuário digita uma
+pergunta em linguagem natural sobre o banco de dados e recebe uma resposta elaborada pelo
+LLM (Gemini), junto com os trechos do banco que foram usados como contexto.
+
+### Como funciona
+
+1. **Base de conhecimento** (`app/agents/agent2/documentos.py`): os registros do banco viram
+   documentos de texto: um por **nota fiscal** (fornecedor, faturado, despesa, produtos, valor e
+   parcelas), um por **fornecedor**, **faturado** e **tipo de despesa** (com totais) e um
+   **resumo geral** (total lançado, parcelas em aberto, vencidas e próximos vencimentos).
+2. **Recuperação**, com dois métodos selecionáveis na tela:
+   - **RAG Simples** (`rag_simples.py`): busca por palavras-chave. Normaliza o texto (minúsculas,
+     sem acento, sem stopwords, singular/plural) e ranqueia os documentos com **BM25**.
+     Só encontra termos que aparecem literalmente.
+   - **RAG Semântico / Embeddings** (`rag_embeddings.py`): cada documento é convertido em vetor
+     pelo modelo `gemini-embedding-001`. A pergunta também vira vetor e os documentos mais
+     próximos (similaridade do cosseno) são escolhidos. Entende sinônimos e significado
+     (ex.: "conserto do trator" encontra notas de MANUTENÇÃO). Os vetores ficam salvos na tabela
+     `EmbeddingDocumento` e só são recalculados quando o registro muda.
+3. **Geração** (`llm.py`): os documentos recuperados (top 5) são enviados ao Gemini com
+   instruções para responder **somente** com base no contexto, citando notas, valores e datas.
+
+A opção **Comparar os dois** executa as duas buscas para a mesma pergunta, lado a lado.
+
+### Executando
+
+```powershell
+python manage.py migrate                 # cria a tabela de embeddings (0003)
+python manage.py popular_dados_exemplo   # opcional: cria 5 notas fictícias para teste
+python manage.py runserver
+```
+
+A chave `GEMINI_API_KEY` do `.env` precisa ser válida. Variáveis opcionais: `GEMINI_MODEL`,
+`GEMINI_EMBEDDING_MODEL`, `GEMINI_EMBEDDING_DIM` (768), `RAG_TOP_K` (5) e
+`RAG_SIMILARIDADE_MINIMA` (0.0).
+
+Sugestões de perguntas para os prints:
+
+- Simples: "Liste os fornecedores e o total de cada um." / "Quais parcelas estão em aberto?"
+- Semântica: "Comprei algum item para conserto do trator?" / "Quanto gastei com adubo e sementes?"
+
+Testes da etapa: `python manage.py test app.tests_rag`. Antes de rodar todos os testes,
+execute `python manage.py collectstatic --noinput`, porque o WhiteNoise exige o manifest dos estáticos.

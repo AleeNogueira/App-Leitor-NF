@@ -29,6 +29,11 @@
         <i class="bi bi-file-earmark-arrow-up"></i> Lançar Nota Fiscal
       </a>
 
+      <div class="sidebar-section">Consultas</div>
+      <a class="sidebar-link {% if menu_ativo == 'consulta' %}active{% endif %}" href="{% url 'consulta_rag' %}">
+        <i class="bi bi-chat-dots"></i> Consulta Inteligente (RAG)
+      </a>
+
       <div class="sidebar-section">Cadastros</div>
       <a class="sidebar-link {% if menu_ativo == 'fornecedores' %}active{% endif %}" href="{% url 'cadastro_lista' 'fornecedores' %}">
         <i class="bi bi-truck"></i> Fornecedores

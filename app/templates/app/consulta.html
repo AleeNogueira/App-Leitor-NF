@@ -1,0 +1,108 @@
+{% extends "app/layout.html" %}
+
+{% block title %}Consulta Inteligente (RAG) | Leitor de Nota Fiscal{% endblock %}
+
+{% block content %}
+<h1 class="h3 fw-bold mb-1">Consulta Inteligente ao Banco de Dados</h1>
+<p class="text-muted mb-4">Faça perguntas em linguagem natural sobre as notas fiscais, fornecedores, faturados, despesas e parcelas. O agente recupera os registros relevantes (RAG) e o Gemini elabora a resposta.</p>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header text-primary fw-semibold"><i class="bi bi-chat-dots"></i> Pergunta</div>
+  <div class="card-body">
+    <form method="post" id="form-consulta">
+      {% csrf_token %}
+      <label class="form-label" for="{{ form.pergunta.id_for_label }}">Digite sua pergunta</label>
+      {{ form.pergunta }}
+      {% if form.pergunta.errors %}<div class="text-danger small mt-1">{{ form.pergunta.errors.0 }}</div>{% endif %}
+
+      <div class="exemplos mt-2">
+        <span class="text-muted small me-1">Exemplos:</span>
+        {% for exemplo in exemplos %}
+          <button type="button" class="btn btn-outline-secondary btn-sm exemplo-pergunta">{{ exemplo }}</button>
+        {% endfor %}
+      </div>
+
+      <div class="d-flex flex-wrap gap-3 align-items-center mt-3">
+        <div class="btn-group" role="group" aria-label="Tipo de busca">
+          {% for valor, rotulo in form.fields.modo.choices %}
+            <input type="radio" class="btn-check" name="modo" id="modo-{{ valor }}" value="{{ valor }}" autocomplete="off"
+              {% if form.modo.value == valor or not form.modo.value and valor == "simples" %}checked{% endif %}>
+            <label class="btn btn-outline-primary" for="modo-{{ valor }}">
+              {% if valor == "simples" %}<i class="bi bi-search"></i>{% elif valor == "semantico" %}<i class="bi bi-diagram-3"></i>{% else %}<i class="bi bi-layout-split"></i>{% endif %}
+              {{ rotulo }}
+            </label>
+          {% endfor %}
+        </div>
+        <button class="btn btn-primary ms-auto" type="submit" id="btn-consultar">
+          <span class="spinner-border spinner-border-sm me-1" hidden aria-hidden="true"></span>
+          <i class="bi bi-stars"></i> <span class="rotulo">Consultar</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if resultados %}
+  <div class="row g-4">
+    {% for r in resultados %}
+      <div class="{% if resultados|length > 1 %}col-xl-6{% else %}col-12{% endif %}">
+        <div class="card shadow-sm h-100 resultado-rag">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="fw-semibold {% if r.modo == 'simples' %}text-primary{% else %}text-success{% endif %}">
+              {% if r.modo == 'simples' %}<i class="bi bi-search"></i>{% else %}<i class="bi bi-diagram-3"></i>{% endif %}
+              {{ r.modo_rotulo }}
+            </span>
+            <span class="small text-muted">
+              {{ r.trechos|length }} de {{ r.total_documentos }} documento(s) recuperado(s) · {{ r.tempo_ms }} ms
+            </span>
+          </div>
+          <div class="card-body">
+            <div class="pergunta-eco"><span class="dado-label">Pergunta</span>{{ r.pergunta }}</div>
+
+            {% if r.erro %}
+              <div class="alert alert-danger mt-3 mb-0">{{ r.erro }}</div>
+            {% else %}
+              <div class="resposta-llm mt-3{% if r.modo == 'semantico' %} semantico{% endif %}">
+                <span class="dado-label"><i class="bi bi-robot"></i> Resposta do agente (Gemini)</span>
+                <div class="resposta-texto">{{ r.resposta|linebreaksbr }}</div>
+              </div>
+            {% endif %}
+
+            {% if r.total_documentos %}
+              <h2 class="h6 fw-bold mt-4 mb-2">Contexto recuperado do banco de dados</h2>
+              {% for t in r.trechos %}
+                <details class="trecho">
+                  <summary>
+                    <span class="badge bg-secondary me-1">{{ t.documento.tipo }}</span>
+                    {{ t.documento.titulo }}
+                    <span class="trecho-score">{{ r.rotulo_pontuacao }}: {{ t.pontuacao }}</span>
+                  </summary>
+                  <pre class="trecho-texto">{{ t.documento.texto }}</pre>
+                </details>
+              {% empty %}
+                <p class="text-muted small mb-0">Nenhum documento relevante foi encontrado para esta pergunta.</p>
+              {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<script>
+  document.querySelectorAll(".exemplo-pergunta").forEach(function (botao) {
+    botao.addEventListener("click", function () {
+      var campo = document.getElementById("{{ form.pergunta.id_for_label }}");
+      campo.value = botao.textContent.trim();
+      campo.focus();
+    });
+  });
+  document.getElementById("form-consulta").addEventListener("submit", function () {
+    var botao = document.getElementById("btn-consultar");
+    botao.disabled = true;
+    botao.querySelector(".spinner-border").hidden = false;
+    botao.querySelector(".rotulo").textContent = "Consultando...";
+  });
+</script>
+{% endblock %}

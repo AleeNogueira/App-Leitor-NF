@@ -32,6 +32,13 @@ if not SECRET_KEY:
 
 GEMINI_API_KEY = config('GEMINI_API_KEY', default='', cast=str)
 
+# 3ª etapa - Consulta com RAG
+GEMINI_MODEL = config('GEMINI_MODEL', default='gemini-3.5-flash-lite')
+GEMINI_EMBEDDING_MODEL = config('GEMINI_EMBEDDING_MODEL', default='gemini-embedding-001')
+GEMINI_EMBEDDING_DIM = config('GEMINI_EMBEDDING_DIM', default=768, cast=int)
+RAG_TOP_K = config('RAG_TOP_K', default=5, cast=int)
+RAG_SIMILARIDADE_MINIMA = config('RAG_SIMILARIDADE_MINIMA', default=0.0, cast=float)
+
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
 RENDER_EXTERNAL_HOSTNAME = config('RENDER_EXTERNAL_HOSTNAME', default='')
 if RENDER_EXTERNAL_HOSTNAME:
